@@ -844,7 +844,7 @@ def overlay_meme_on_face(frame, meme, face_box):
     )
 
 
-def run_meme_webcam():
+def run_meme_webcam(session=None):
     memes = {
         "two_hands": load_meme(MEME_PATH),
         "hearing": load_meme(HEARING_MEME_PATH),
@@ -876,30 +876,44 @@ def run_meme_webcam():
     face_landmarker = mp_vision.FaceLandmarker.create_from_options(face_options)
     hand_landmarker = mp_vision.HandLandmarker.create_from_options(hand_options)
 
-    try:
-        cap, pending_frame = open_camera(0)
-    except Exception:
-        face_landmarker.close()
-        hand_landmarker.close()
-        raise
-
-    try:
-        virtual_camera = pyvirtualcam.Camera(
-            width=CAMERA_WIDTH,
-            height=CAMERA_HEIGHT,
-            fps=VIRTUAL_CAMERA_FPS,
-            fmt=pyvirtualcam.PixelFormat.BGR,
-            backend="obs",
-        )
+    if session is not None:
+        # a mode switch keeps the camera and the OBS output: the session owns them
+        try:
+            cap, pending_frame, virtual_camera = session.acquire(
+                open_camera, CAMERA_WIDTH, CAMERA_HEIGHT, VIRTUAL_CAMERA_FPS,
+                "Non riesco ad avviare OBS Virtual Camera. Chiudi OBS Studio o "
+                "disattiva la sua Virtual Camera, quindi riprova.")
+        except Exception:
+            face_landmarker.close()
+            hand_landmarker.close()
+            raise
         print(f"[WEBCAM VIRTUALE] Attiva: {virtual_camera.device}")
-    except Exception as exc:
-        cap.release()
-        face_landmarker.close()
-        hand_landmarker.close()
-        raise RuntimeError(
-            "Non riesco ad avviare OBS Virtual Camera. Chiudi OBS Studio o "
-            "disattiva la sua Virtual Camera, quindi riprova."
-        ) from exc
+        print("[Meme] Q/ESC: esci, M: flip, N/B/1-3: cambia effetto senza chiudere.")
+    else:
+        try:
+            cap, pending_frame = open_camera(0)
+        except Exception:
+            face_landmarker.close()
+            hand_landmarker.close()
+            raise
+
+        try:
+            virtual_camera = pyvirtualcam.Camera(
+                width=CAMERA_WIDTH,
+                height=CAMERA_HEIGHT,
+                fps=VIRTUAL_CAMERA_FPS,
+                fmt=pyvirtualcam.PixelFormat.BGR,
+                backend="obs",
+            )
+            print(f"[WEBCAM VIRTUALE] Attiva: {virtual_camera.device}")
+        except Exception as exc:
+            cap.release()
+            face_landmarker.close()
+            hand_landmarker.close()
+            raise RuntimeError(
+                "Non riesco ad avviare OBS Virtual Camera. Chiudi OBS Studio o "
+                "disattiva la sua Virtual Camera, quindi riprova."
+            ) from exc
 
     cv2.namedWindow(WINDOW_NAME, cv2.WINDOW_NORMAL)
     cv2.resizeWindow(WINDOW_NAME, CAMERA_WIDTH, CAMERA_HEIGHT)
@@ -1150,6 +1164,8 @@ def run_meme_webcam():
             key = cv2.waitKey(1) & 0xFF
             if key == 27 or key == ord("q"):
                 break
+            if session is not None and session.handle_key(key, "meme"):
+                break
             if key==ord('m'):
                 mirror.toggle()
             stats.tick(tracked)
@@ -1157,23 +1173,38 @@ def run_meme_webcam():
 
     finally:
         analysis.close()
-        virtual_camera.close()
-        cap.release()
+        if session is None:  # with a session, the camera and OBS output outlive a mode switch
+            virtual_camera.close()
+            cap.release()
         cv2.destroyAllWindows()
 
 
 def main():
     from webcam_domains import choose_effect, run_domain_webcam
+    from mode_switch import ModeSession
 
     configure_video_processing()
     effect = choose_effect()
-    if effect == "meme":
-        return run_meme_webcam()
-    if effect in ("gojo", "sukuna"):
-        return run_domain_webcam(
-            effect, open_camera, width=CAMERA_WIDTH, height=CAMERA_HEIGHT,
-            fps=VIRTUAL_CAMERA_FPS,
-        )
+    if effect is None:
+        return None
+    # N / B / 1-3 inside an effect switch to another one without closing the camera
+    session = ModeSession()
+    result = None
+    try:
+        while effect:
+            if effect == "meme":
+                result = run_meme_webcam(session=session)
+            elif effect in ("gojo", "sukuna"):
+                result = run_domain_webcam(
+                    effect, open_camera, width=CAMERA_WIDTH, height=CAMERA_HEIGHT,
+                    fps=VIRTUAL_CAMERA_FPS, session=session,
+                )
+            else:
+                break
+            effect = session.take_request()
+    finally:
+        session.close()
+    return result
 
 
 if __name__ == "__main__":

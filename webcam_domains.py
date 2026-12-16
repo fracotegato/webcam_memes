@@ -169,7 +169,7 @@ def create_domain_analyzer(mode,width,height):
         raise
 
 
-def run_domain_webcam(mode,camera_opener,*,width=960,height=540,fps=30):
+def run_domain_webcam(mode,camera_opener,*,width=960,height=540,fps=30,session=None):
     if mode not in ('gojo','sukuna'):
         raise ValueError(f"Dominio non riconosciuto: {mode}")
     from gojo_effect import GojoDomain,GojoGestureGate
@@ -186,15 +186,22 @@ def run_domain_webcam(mode,camera_opener,*,width=960,height=540,fps=30):
         effect = GojoDomain(width,height) if mode=='gojo' else SukunaDomain(width,height)
         gate = GojoGestureGate() if mode=='gojo' else SukunaGestureGate()
         coach = SukunaGestureCoach() if mode=='sukuna' else None
-        cap,pending_frame = camera_opener(0)
-        resources.callback(cap.release)
-        try:
-            virtual = pyvirtualcam.Camera(width=width,height=height,fps=fps,
-                                          fmt=pyvirtualcam.PixelFormat.BGR,backend='obs')
-        except Exception as error:
-            raise RuntimeError("Non riesco ad avviare OBS Virtual Camera. Disattiva la sua "
-                               "Virtual Camera in OBS e chiudi altre istanze del programma.") from error
-        resources.callback(virtual.close)
+        if session is not None:
+            # a mode switch keeps the camera and the OBS output: the session owns them
+            cap,pending_frame,virtual = session.acquire(
+                camera_opener,width,height,fps,
+                "Non riesco ad avviare OBS Virtual Camera. Disattiva la sua "
+                "Virtual Camera in OBS e chiudi altre istanze del programma.")
+        else:
+            cap,pending_frame = camera_opener(0)
+            resources.callback(cap.release)
+            try:
+                virtual = pyvirtualcam.Camera(width=width,height=height,fps=fps,
+                                              fmt=pyvirtualcam.PixelFormat.BGR,backend='obs')
+            except Exception as error:
+                raise RuntimeError("Non riesco ad avviare OBS Virtual Camera. Disattiva la sua "
+                                   "Virtual Camera in OBS e chiudi altre istanze del programma.") from error
+            resources.callback(virtual.close)
         resources.callback(cv2.destroyAllWindows)
         cv2.namedWindow(title,cv2.WINDOW_NORMAL)
         cv2.resizeWindow(title,width,height)
@@ -207,7 +214,8 @@ def run_domain_webcam(mode,camera_opener,*,width=960,height=540,fps=30):
         else:
             print('[Sukuna] Avvicina le due mani con almeno due dita alzate per mano, '
                   'oppure mettile a preghiera. Non devono toccarsi. Mantieni per circa mezzo secondo.')
-        print(f'[{title}] V: anteprima, R: richiudi, SPAZIO: reset, F: fullscreen, Q/ESC: esci.')
+        print(f'[{title}] V: anteprima, R: richiudi, SPAZIO: reset, F: fullscreen, Q/ESC: esci'
+              +(', N/B/1-3: cambia effetto.' if session is not None else '.'))
         print(f'[WEBCAM VIRTUALE] Attiva: {virtual.device}')
         started = time.monotonic()
         face_box = None
@@ -277,6 +285,8 @@ def run_domain_webcam(mode,camera_opener,*,width=960,height=540,fps=30):
             cv2.imshow(title,mirror.draw(display))
             key = cv2.waitKey(1)&0xFF
             if key in (ord('q'),27) or cv2.getWindowProperty(title,cv2.WND_PROP_VISIBLE)<1:
+                break
+            if session is not None and session.handle_key(key,mode):
                 break
             if key == ord('m'):
                 mirror.toggle()
