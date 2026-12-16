@@ -32,6 +32,13 @@ CAMERA_HEIGHT = 540
 CAPTURE_WIDTH = 1280
 CAPTURE_HEIGHT = 720
 VIRTUAL_CAMERA_FPS = 30
+try:  # shared hub configuration (webcam-effects-hub): same size/aspect/FPS in every app
+    import hub_config as _hub
+    CAMERA_WIDTH, CAMERA_HEIGHT = _hub.OUTPUT_WIDTH, _hub.OUTPUT_HEIGHT
+    CAPTURE_WIDTH, CAPTURE_HEIGHT = _hub.CAPTURE_WIDTH, _hub.CAPTURE_HEIGHT
+    VIRTUAL_CAMERA_FPS = _hub.FPS
+except ImportError:  # standalone use
+    pass
 
 # Indici MediaPipe delle parti principali della mano.
 WRIST = 0
