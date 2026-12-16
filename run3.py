@@ -1179,6 +1179,15 @@ def run_meme_webcam(session=None):
         cv2.destroyAllWindows()
 
 
+def _report_mode(mode) -> None:
+    """Tell the hub's panel which mode is running (no-op outside the hub)."""
+    try:
+        import hub_status
+    except ImportError:
+        return
+    hub_status.report_mode(mode)
+
+
 def main():
     from webcam_domains import choose_effect, run_domain_webcam
     from mode_switch import ModeSession
@@ -1192,6 +1201,7 @@ def main():
     result = None
     try:
         while effect:
+            _report_mode(effect)
             if effect == "meme":
                 result = run_meme_webcam(session=session)
             elif effect in ("gojo", "sukuna"):
