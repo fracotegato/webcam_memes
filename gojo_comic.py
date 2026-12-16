@@ -18,9 +18,9 @@ class GojoComicOverlay:
         self.width,self.height = width,height
         source = cv2.imread(str(path),cv2.IMREAD_UNCHANGED)
         if source is None:
-            raise RuntimeError(f'Vignetta Gojo non trovata: {path}')
+            raise RuntimeError(f'Gojo comic panel not found: {path}')
         if source.ndim != 3 or source.shape[2] != 4 or not source[:,:,3].any():
-            raise RuntimeError(f'La vignetta Gojo deve essere un PNG con trasparenza visibile: {path}')
+            raise RuntimeError(f'The Gojo comic panel must be a PNG with an alpha channel and visible content: {path}')
         # Remove empty margins without modifying the supplied file. Premultiply
         # before filtering to retain clean, transparent black ink outlines.
         x,y,w,h = cv2.boundingRect((source[:,:,3]>0).astype(np.uint8))

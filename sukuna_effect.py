@@ -47,34 +47,34 @@ def enmaten_feedback(hands, width: int, height: int) -> SealFeedback:
     specific finger pairs and folded thumbs are deliberately unnecessary.
     """
     if len(hands) != 2:
-        hint = ("Nessuna mano rilevata: mostra entrambe le mani davanti al petto, ben illuminate."
+        hint = ("No hands detected: show both hands in front of your chest, well lit."
                 if not hands else
-                "Vedo una sola mano: mostra anche l'altra, compresi i polsi; evita di coprirla.")
+                "I only see one hand: show the other one too, wrists included; avoid covering it.")
         return SealFeedback(0.0, hint)
     if any(len(hand) != 21 for hand in hands):
-        return SealFeedback(0.0, "Tracciamento incompleto: mostra tutte le dita e i polsi.")
+        return SealFeedback(0.0, "Incomplete tracking: show all fingers and both wrists.")
     points = [np.asarray([(p.x * width, p.y * height) for p in hand], np.float32)
               for hand in hands]
     if not all(np.isfinite(p).all() for p in points):
-        return SealFeedback(0.0, "Tracciamento instabile: tieni le mani illuminate e ben visibili.")
+        return SealFeedback(0.0, "Unstable tracking: keep your hands well lit and clearly visible.")
     sizes = [max(float(np.linalg.norm(p[9] - p[0])),
                  float(np.linalg.norm(p[5] - p[17]))) for p in points]
     if min(sizes) < 14:
-        return SealFeedback(0.0, "Mani troppo piccole nel video: avvicinale alla webcam.", 1)
+        return SealFeedback(0.0, "Hands too small in the video: move them closer to the webcam.", 1)
     if max(sizes) / min(sizes) > 2.4:
-        return SealFeedback(0.0, "Porta le due mani alla stessa distanza dalla webcam.", 1)
+        return SealFeedback(0.0, "Bring both hands to the same distance from the webcam.", 1)
     size = sum(sizes) * 0.5
     palms = [p[[0, 5, 9, 13, 17]].mean(axis=0) for p in points]
     palm_gap = np.linalg.norm(palms[0] - palms[1]) / size
     if palm_gap <= 0.12:
-        return SealFeedback(0.0, "Separa leggermente le mani per farle vedere entrambe; non serve che si tocchino.", 2)
+        return SealFeedback(0.0, "Separate your hands slightly so both are visible; they do not need to touch.", 2)
     if palm_gap >= 2.6:
-        return SealFeedback(0.0, "Avvicina le due mani davanti al petto: possono restare leggermente separate.", 2)
+        return SealFeedback(0.0, "Bring both hands together in front of your chest; they can stay slightly apart.", 2)
     directions = []
     raised_centers = []
     for hand_index, (p, palm_size) in enumerate(zip(points, sizes)):
-        side = "sinistra" if p[:, 0].mean() <= points[1 - hand_index][:, 0].mean() else "destra"
-        prefix = f"Mano a {side} nel video: "
+        side = "left" if p[:, 0].mean() <= points[1 - hand_index][:, 0].mean() else "right"
+        prefix = f"Hand on the {side} in the video: "
         palm_axis = p[[5, 9, 13, 17]].mean(axis=0) - p[0]
         palm_axis /= max(float(np.linalg.norm(palm_axis)), 1e-6)
         raised = []
@@ -87,21 +87,21 @@ def enmaten_feedback(hands, width: int, height: int) -> SealFeedback:
             if straight >= 0.55 and reach >= 0.40 and np.linalg.norm(p[tip] - p[0]) >= palm_size:
                 raised.append(p[tip])
         if len(raised) < 2:
-            return SealFeedback(0.0, prefix + "alza almeno due dita, per esempio indice e medio; puoi anche aprire la mano.", 3)
+            return SealFeedback(0.0, prefix + "raise at least two fingers, for example index and middle; you can also open your hand.", 3)
         center = np.mean(raised, axis=0)
         up = center - p[0]
         up /= max(float(np.linalg.norm(up)), 1e-6)
         if up[1] > -0.25:
-            return SealFeedback(0.0, prefix + "rivolgi le dita alzate verso l'alto; una leggera inclinazione va bene.", 4)
+            return SealFeedback(0.0, prefix + "point the raised fingers upward; a slight tilt is fine.", 4)
         directions.append(up)
         raised_centers.append(center)
     if float(np.dot(*directions)) < -0.35:
-        return SealFeedback(0.0, "Rivolgi le dita delle due mani verso l'alto, come un segno di preghiera rilassato.", 5)
+        return SealFeedback(0.0, "Point the fingers of both hands upward, like a relaxed prayer sign.", 5)
     tip_gap = np.linalg.norm(raised_centers[0] - raised_centers[1]) / size
     if tip_gap > 1.8:
-        return SealFeedback(0.0, "Avvicina un po' le dita alzate delle due mani: non devono toccarsi.", 6)
+        return SealFeedback(0.0, "Bring the raised fingers of both hands a little closer: they must not touch.", 6)
     score = float(np.clip(0.80 + 0.20 * (1 - tip_gap / 1.8), 0.8, 1))
-    return SealFeedback(score, "Posizione corretta: mantieni le due mani vicine per mezzo secondo.", 7)
+    return SealFeedback(score, "Correct position: keep both hands close together for half a second.", 7)
 
 
 def enmaten_score(hands, width: int, height: int) -> float:
@@ -212,10 +212,10 @@ class SukunaGestureCoach:
         if now - self.last_at < interval:
             return None
         if not gate.armed:
-            message = "Rilascia il segno per almeno mezzo secondo prima di riprovare."
+            message = "Release the sign for at least half a second before trying again."
         elif pose:
             held = 0.0 if gate.hold_started is None else max(0.0, now - gate.hold_started)
-            message = f"Posizione corretta: resta fermo ({min(held, HOLD_SECONDS):.2f}/{HOLD_SECONDS:.2f} s)."
+            message = f"Correct position: hold still ({min(held, HOLD_SECONDS):.2f}/{HOLD_SECONDS:.2f} s)."
         else:
             message = hint
         self.last_at = now
@@ -225,9 +225,9 @@ class SukunaGestureCoach:
 def load_shrine(path=SHRINE_PATH):
     sprite = cv2.imread(str(path), cv2.IMREAD_UNCHANGED)
     if sprite is None or sprite.ndim != 3 or sprite.shape[2] != 4:
-        raise RuntimeError(f"Santuario PNG trasparente non disponibile: {path}")
+        raise RuntimeError(f"Transparent shrine PNG not available: {path}")
     if not np.any(sprite[:, :, 3]):
-        raise RuntimeError(f"Santuario completamente trasparente: {path}")
+        raise RuntimeError(f"Shrine is completely transparent: {path}")
     return sprite
 
 

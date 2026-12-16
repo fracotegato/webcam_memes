@@ -24,18 +24,18 @@ HAND_MODEL = BASE_DIR / "hand_landmarker.task"
 FACE_MODEL = BASE_DIR / "face_landmarker.task"
 SEGMENTER_MODEL = BASE_DIR / "models" / "selfie_segmenter_landscape.tflite"
 EFFECTS = (
-    ("meme", "Meme Webcam", "Pose delle mani e meme sul volto"),
-    ("gojo", "Gojo Webcam", "Unlimited Void / dominio cosmico"),
-    ("sukuna", "Sukuna Webcam", "Malevolent Shrine / dominio e teschi"),
+    ("meme", "Meme Webcam", "Hand poses and memes on your face"),
+    ("gojo", "Gojo Webcam", "Unlimited Void / cosmic domain"),
+    ("sukuna", "Sukuna Webcam", "Malevolent Shrine / domain and skulls"),
 )
 
 
 def choose_effect():
     """Select before opening any camera, detector or audio device."""
-    title = "Webcam Memes - Scegli effetto"
+    title = "Webcam Memes - Choose effect"
     selected = [None]
     image = np.full((470,720,3),(26,29,34),np.uint8)
-    cv2.putText(image,"SCEGLI L'EFFETTO WEBCAM",(55,62),
+    cv2.putText(image,"CHOOSE A WEBCAM EFFECT",(55,62),
                 cv2.FONT_HERSHEY_SIMPLEX,.87,(240,245,247),2,cv2.LINE_AA)
     for index,(_,label,detail) in enumerate(EFFECTS):
         top = 100 + index*108
@@ -45,7 +45,7 @@ def choose_effect():
                     cv2.FONT_HERSHEY_SIMPLEX,.80,(240,245,247),2,cv2.LINE_AA)
         cv2.putText(image,detail,(75,top+65),
                     cv2.FONT_HERSHEY_SIMPLEX,.52,(179,195,201),1,cv2.LINE_AA)
-    cv2.putText(image,"Clicca una voce o premi 1, 2, 3.  Q / ESC: esci.",(50,450),
+    cv2.putText(image,"Click an entry or press 1, 2, 3.  Q / ESC: quit.",(50,450),
                 cv2.FONT_HERSHEY_SIMPLEX,.50,(179,195,201),1,cv2.LINE_AA)
 
     def on_mouse(event,x,y,flags,userdata):
@@ -74,10 +74,10 @@ def choose_effect():
 def create_domain_tasks(mode,resources):
     """Create local Tasks models, closing earlier resources on any failure."""
     if mode not in ('gojo','sukuna'):
-        raise ValueError(f"Dominio non riconosciuto: {mode}")
+        raise ValueError(f"Unrecognized domain: {mode}")
     for path in (HAND_MODEL,SEGMENTER_MODEL):
         if not path.is_file():
-            raise FileNotFoundError(f"Modello mancante in webcam_memes: {path}")
+            raise FileNotFoundError(f"Model missing in webcam_memes: {path}")
     from gojo_effect import GojoPoseRecognizer
     from sukuna_effect import SukunaPoseRecognizer
 
@@ -171,7 +171,7 @@ def create_domain_analyzer(mode,width,height):
 
 def run_domain_webcam(mode,camera_opener,*,width=960,height=540,fps=30,session=None):
     if mode not in ('gojo','sukuna'):
-        raise ValueError(f"Dominio non riconosciuto: {mode}")
+        raise ValueError(f"Unrecognized domain: {mode}")
     from gojo_effect import GojoDomain,GojoGestureGate
     from gojo_comic import COMIC_SECONDS
     from sukuna_effect import SukunaDomain,SukunaGestureGate,SukunaGestureCoach
@@ -190,8 +190,8 @@ def run_domain_webcam(mode,camera_opener,*,width=960,height=540,fps=30,session=N
             # a mode switch keeps the camera and the OBS output: the session owns them
             cap,pending_frame,virtual = session.acquire(
                 camera_opener,width,height,fps,
-                "Non riesco ad avviare OBS Virtual Camera. Disattiva la sua "
-                "Virtual Camera in OBS e chiudi altre istanze del programma.")
+                "Could not start OBS Virtual Camera. Turn off its "
+                "Virtual Camera in OBS and close other instances of the program.")
         else:
             cap,pending_frame = camera_opener(0)
             resources.callback(cap.release)
@@ -199,8 +199,8 @@ def run_domain_webcam(mode,camera_opener,*,width=960,height=540,fps=30,session=N
                 virtual = pyvirtualcam.Camera(width=width,height=height,fps=fps,
                                               fmt=pyvirtualcam.PixelFormat.BGR,backend='obs')
             except Exception as error:
-                raise RuntimeError("Non riesco ad avviare OBS Virtual Camera. Disattiva la sua "
-                                   "Virtual Camera in OBS e chiudi altre istanze del programma.") from error
+                raise RuntimeError("Could not start OBS Virtual Camera. Turn off its "
+                                   "Virtual Camera in OBS and close other instances of the program.") from error
             resources.callback(virtual.close)
         resources.callback(cv2.destroyAllWindows)
         cv2.namedWindow(title,cv2.WINDOW_NORMAL)
@@ -209,14 +209,14 @@ def run_domain_webcam(mode,camera_opener,*,width=960,height=540,fps=30,session=N
         cv2.setMouseCallback(title,mirror.on_mouse)
         mirror_generation=mirror.generation
         if mode=='gojo':
-            print('[Gojo] Alza indice e medio a V con una mano; anulare e mignolo ripiegati. '
-                  'Non serve incrociare le dita. Mantieni per circa 0.4 secondi.')
+            print('[Gojo] Raise index and middle fingers in a V with one hand; ring and pinky folded. '
+                  'No need to cross your fingers. Hold for about 0.4 seconds.')
         else:
-            print('[Sukuna] Avvicina le due mani con almeno due dita alzate per mano, '
-                  'oppure mettile a preghiera. Non devono toccarsi. Mantieni per circa mezzo secondo.')
-        print(f'[{title}] V: anteprima, R: richiudi, SPAZIO: reset, F: fullscreen, Q/ESC: esci'
-              +(', N/B/1-3: cambia effetto.' if session is not None else '.'))
-        print(f'[WEBCAM VIRTUALE] Attiva: {virtual.device}')
+            print('[Sukuna] Bring both hands together with at least two fingers raised per hand, '
+                  'or put them in a prayer pose. They must not touch. Hold for about half a second.')
+        print(f'[{title}] V: preview, R: close, SPACE: reset, F: fullscreen, Q/ESC: quit'
+              +(', N/B/1-3: switch effect.' if session is not None else '.'))
+        print(f'[VIRTUAL CAMERA] Active: {virtual.device}')
         started = time.monotonic()
         face_box = None
         anchor=(.5,.45)
@@ -237,7 +237,7 @@ def run_domain_webcam(mode,camera_opener,*,width=960,height=540,fps=30,session=N
             if not ok or frame is None or not frame.size:
                 failures += 1
                 if failures >= 30:
-                    raise RuntimeError('La webcam ha smesso di inviare fotogrammi per circa un secondo.')
+                    raise RuntimeError('The webcam stopped sending frames for about a second.')
                 time.sleep(.03)
                 continue
             failures = 0
@@ -275,7 +275,7 @@ def run_domain_webcam(mode,camera_opener,*,width=960,height=540,fps=30,session=N
                 if coach is not None and not triggered and not effect.running:
                     hint = coach.update(state['hint'],pose,gate,now)
                     if hint:
-                        print(f'[Sukuna / Mani] {hint}')
+                        print(f'[Sukuna / Hands] {hint}')
                 if triggered and effect.enter(now,anchor):
                     sound.play()
                     print(f'[{title}] Domain Expansion!')

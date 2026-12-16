@@ -1,82 +1,82 @@
 ## ☕ Buy me a coffee
 
-Se ti piace il progetto e vuoi supportarlo, puoi offrirmi un caffè tramite [PayPal](https://paypal.me/nicovic17) oppure [Revolut](https://revolut.me/nicoauriemma).
+If you like the project and want to support it, you can buy me a coffee via [PayPal](https://paypal.me/nicovic17) or [Revolut](https://revolut.me/nicoauriemma).
 
 # Webcam Memes
 
-All'avvio di `run3.py` scegli una delle tre modalita, con il mouse o con i
-tasti `1`, `2`, `3`:
+When you start `run3.py`, choose one of the three modes with the mouse or with
+the `1`, `2`, `3` keys:
 
-| Selezione | Funzionamento |
+| Selection | What it does |
 |---|---|
-| **Meme Webcam** | Il Meme Pose Tracker gia presente: stessi gesti, meme, riquadri e indicatori. |
-| **Gojo Webcam** | Unlimited Void: ambiente cosmico animato attorno alla persona, con audio. |
-| **Sukuna Webcam** | Malevolent Shrine: santuario dietro alla persona, teschi animati davanti al busto e audio. |
+| **Meme Webcam** | The existing Meme Pose Tracker: same gestures, memes, boxes and indicators. |
+| **Gojo Webcam** | Unlimited Void: an animated cosmic environment around the person, with audio. |
+| **Sukuna Webcam** | Malevolent Shrine: a shrine behind the person, animated skulls in front of the torso, and audio. |
 
-I due domini sono copie autonome degli effetti sviluppati in `disappear/local_app`.
-Moduli, modelli e asset necessari sono dentro **webcam_memes**: per avviarli
-non occorre accedere all'altro progetto. Il menu compare prima dell'apertura
-della webcam. `Q` o `ESC` nel menu annullano l'avvio.
+The two domains are standalone copies of the effects developed in `disappear/local_app`.
+The modules, models and assets they need are inside **webcam_memes**: you do not
+need access to the other project to run them. The menu appears before the webcam
+is opened. `Q` or `ESC` in the menu cancels the start.
 
-`run3.py` è un prototipo Python che riconosce alcune pose delle mani tramite webcam e sovrappone automaticamente un meme al volto dell’utente. Il risultato viene mostrato in una finestra locale e pubblicato contemporaneamente come **webcam virtuale OBS**, così può essere usato in applicazioni come Microsoft Teams, Zoom, Discord o Google Meet.
+`run3.py` is a Python prototype that recognizes some hand poses through the webcam and automatically overlays a meme on the user's face. The result is shown in a local window and published at the same time as an **OBS virtual camera**, so it can be used in applications such as Microsoft Teams, Zoom, Discord or Google Meet.
 
-L’elaborazione utilizza MediaPipe per rilevare volto e mani, OpenCV per acquisire e comporre i fotogrammi e `pyvirtualcam` per inviare il video alla webcam virtuale.
+It uses MediaPipe to detect the face and hands, OpenCV to capture and compose the frames, and `pyvirtualcam` to send the video to the virtual camera.
 
-## Funzionalità
+## Features
 
-- rilevamento in tempo reale di un volto e fino a due mani;
-- riconoscimento di otto pose tramite i landmark MediaPipe nella modalita Meme;
-- sovrapposizione del meme associato direttamente sul volto;
-- riquadri animati intorno alle mani rilevate;
-- stabilizzazione temporale per limitare attivazioni accidentali e sfarfallii;
-- indicatore della confidenza del rilevamento;
-- anteprima locale a `960 × 540` e 30 FPS;
-- pubblicazione dello stesso risultato su OBS Virtual Camera;
-- elaborazione completamente locale, senza invio dei fotogrammi a server esterni.
+- real-time detection of one face and up to two hands;
+- recognition of eight poses through the MediaPipe landmarks in Meme mode;
+- the matching meme is overlaid directly on the face;
+- animated boxes around the detected hands;
+- temporal smoothing to limit accidental triggers and flicker;
+- detection confidence indicator;
+- local preview at `960 × 540` and 30 FPS;
+- the same result published to OBS Virtual Camera;
+- fully local processing, with no frames sent to external servers.
 
-## Pose riconosciute
+## Recognized poses
 
-| Posa | Gesto richiesto | Immagine mostrata |
+| Pose | Required gesture | Image shown |
 |---|---|---|
-| Due mani sul volto | Due mani aperte, verticali e ravvicinate davanti al volto | `memes/image.png` |
-| Ascolto | Una mano aperta accanto a un orecchio | `memes/hearing.png` |
-| Mani dietro la testa | Due mani separate ai lati della testa | `memes/memeomg.png` |
-| Preghiera | Due mani giunte o intrecciate | `memes/sad.png` |
-| Indicazione su di sé | Una mano sotto il volto con l’indice rivolto verso il petto | `memes/me.png` |
-| Timeout | Due mani aperte e perpendicolari, disposte a forma di T | `memes/stop.png` |
-| Calma | Una mano aperta davanti al petto, con quattro dita distese e abbastanza unite | `memes/calma.jpg` |
-| Pollice alzato | Una mano chiusa con il pollice rivolto verso l'alto | `memes/memeok.jpg` |
+| Two hands on the face | Two open, vertical hands close together in front of the face | `memes/image.png` |
+| Listening | One open hand next to an ear | `memes/hearing.png` |
+| Hands behind the head | Two hands apart on either side of the head | `memes/memeomg.png` |
+| Prayer | Two hands pressed or interlaced together | `memes/sad.png` |
+| Pointing at yourself | One hand below the face with the index finger pointing at the chest | `memes/me.png` |
+| Timeout | Two open hands held perpendicular, forming a T | `memes/stop.png` |
+| Calm | One open hand in front of the chest, with four fingers extended and fairly close together | `memes/calma.jpg` |
+| Thumbs up | A closed hand with the thumb pointing up | `memes/memeok.jpg` |
 
-Le pose hanno priorità diverse per ridurre le sovrapposizioni tra gesti simili. In genere una posa deve essere riconosciuta per almeno cinque fotogrammi consecutivi prima di attivarsi; la posa “Preghiera” richiede due fotogrammi. Il meme viene rimosso dopo otto fotogrammi senza una posa valida.
+The poses have different priorities to reduce overlap between similar gestures. A pose normally has to be recognized for at least five consecutive frames before it triggers; the "Prayer" pose needs two frames. The meme is removed after eight frames without a valid pose.
 
-## Requisiti
+## Requirements
 
-- Windows 10 o Windows 11;
-- Python 3 compatibile con MediaPipe;
-- una webcam funzionante;
-- OBS Studio con il componente **OBS Virtual Camera** installato;
-- i modelli MediaPipe `face_landmarker.task` e `hand_landmarker.task`;
-- le immagini presenti nella cartella `memes/`.
-- per i domini, il modello `models/selfie_segmenter_landscape.tflite` e gli asset
-  audio/immagine nella cartella `assets/`;
-- `pygame` per gli audio; in alternativa il programma supporta `ffplay` nel PATH.
-- `Pillow` per preparare le notifiche animate del dominio Gojo (incluso in `requirements.txt`).
+- Windows 10 or Windows 11;
+- Python 3 compatible with MediaPipe;
+- a working webcam;
+- OBS Studio with the **OBS Virtual Camera** component installed;
+- the MediaPipe models `face_landmarker.task` and `hand_landmarker.task`;
+- the images in the `memes/` folder;
+- for the domains, the model `models/selfie_segmenter_landscape.tflite` and the
+  audio/image assets in the `assets/` folder;
+- `pygame` for audio; alternatively the program supports `ffplay` on the PATH;
+- `Pillow` to prepare the animated notifications of the Gojo domain (included in `requirements.txt`).
 
-## Installazione
+## Installation
 
-Apri PowerShell nella cartella del progetto e installa le dipendenze:
+Open PowerShell in the project folder and install the dependencies:
 
 ```powershell
 python -m pip install -r requirements.txt
 ```
 
-Se `python` non viene riconosciuto, installa Python e abilita l’opzione per aggiungerlo al `PATH` durante l’installazione.
+If `python` is not recognized, install Python and enable the option to add it to the `PATH` during installation.
 
-Installa inoltre OBS Studio. La webcam virtuale deve essere disponibile nel sistema, ma non deve essere già occupata da OBS o da un’altra istanza del programma quando avvii `run3.py`.
+Also install OBS Studio. The virtual camera must be available on the system, but it must not already be in use by OBS or by another instance of the program when you start `run3.py`.
 
-## Struttura dei file
+## File structure
 
-La cartella deve contenere almeno questi file:
+The folder must contain at least these files:
 
 ```text
 webcam_memes/
@@ -93,9 +93,9 @@ webcam_memes/
     └── calma.jpg
 ```
 
-I percorsi vengono calcolati rispetto alla posizione di `run3.py`, quindi il programma può essere avviato anche da una directory di lavoro diversa.
+Paths are computed relative to the location of `run3.py`, so the program can also be started from a different working directory.
 
-Per i domini sono inclusi anche:
+The following are also included for the domains:
 
 ```text
 webcam_domains.py
@@ -113,112 +113,112 @@ assets/malevolent_shrine.png
 assets/melevolent_shrine.MP3
 ```
 
-Il modello delle mani `hand_landmarker.task` gia presente viene condiviso tra
-le tre modalita. Gojo genera il cosmo proceduralmente; Sukuna usa il PNG
-trasparente del santuario e disegna i teschi in codice. L'audio Sukuna ha il
-nome fornito `melevolent_shrine.MP3`; e supportato anche `malevolent_shrine.mp3`.
+The existing hand model `hand_landmarker.task` is shared between
+the three modes. Gojo generates the cosmos procedurally; Sukuna uses the
+transparent shrine PNG and draws the skulls in code. The Sukuna audio file keeps
+the name it was supplied with, `melevolent_shrine.MP3`; `malevolent_shrine.mp3` is also supported.
 
-## Avvio
+## Starting the program
 
-Dalla cartella del progetto esegui:
+From the project folder, run:
 
 ```powershell
 python run3.py
 ```
 
-Il programma:
+The program:
 
-1. mostra il menu **Meme Webcam / Gojo Webcam / Sukuna Webcam**;
-2. carica i modelli e gli asset della sola modalita scelta;
-3. prova ad aprire la webcam con DirectShow, Media Foundation e infine con il backend automatico;
-4. avvia OBS Virtual Camera a `960 × 540` e fino a 30 FPS;
-5. mostra l'anteprima: **Meme Pose Tracker**, **Gojo Webcam** o **Sukuna Webcam**.
+1. shows the **Meme Webcam / Gojo Webcam / Sukuna Webcam** menu;
+2. loads the models and assets for the chosen mode only;
+3. tries to open the webcam with DirectShow, Media Foundation and finally the automatic backend;
+4. starts OBS Virtual Camera at `960 × 540` and up to 30 FPS;
+5. shows the preview: **Meme Pose Tracker**, **Gojo Webcam** or **Sukuna Webcam**.
 
-Premi `Q` oppure `Esc` per terminare il programma.
+Press `Q` or `Esc` to quit the program.
 
-In tutte e tre le modalita trovi in basso al centro dell'anteprima il pulsante
-**Specchio ON/OFF**. Cliccalo, oppure premi `M`, per invertire orizzontalmente
-la webcam. Lo specchio e inizialmente attivo, come nelle versioni precedenti.
-La scelta vale anche per OBS Virtual Camera; il pulsante compare soltanto
-nell'anteprima locale. Vignette, scritte e asset degli effetti restano leggibili.
+In all three modes, the **Flip: ON/OFF** button is at the bottom center of the
+preview. Click it, or press `M`, to flip the webcam horizontally.
+Flip is on by default, as in the previous versions.
+The choice also applies to OBS Virtual Camera; the button only appears
+in the local preview. Comic panels, captions and effect assets stay readable.
 
 ### Gojo Webcam
 
-Mostra una mano alla webcam con **indice e medio alzati a V**, anulare e
-mignolo ripiegati, anche in modo rilassato. Il pollice puo stare come ti e
-piu comodo. Mantieni il segno per circa **0,4 secondi**: non serve incrociare
-le dita, ma anche il gesto incrociato continua a funzionare. Il rilevamento
-accetta entrambe le mani e una leggera piegatura delle dita. Brevi cali di
-tracciamento fino a 0,35 secondi non azzerano subito il tempo di conferma.
+Show one hand to the webcam with **index and middle fingers raised in a V**, ring
+and pinky fingers folded, even loosely. The thumb can be wherever is most comfortable.
+Hold the sign for about **0.4 seconds**: you do not need to cross
+your fingers, but the crossed gesture still works. Detection
+accepts either hand and a slight bend of the fingers. Brief tracking
+drops of up to 0.35 seconds do not immediately reset the confirmation time.
 
-Il dominio si apre gradualmente in circa 3,8 secondi: stelle, nebulose e un
-buco nero animato sostituiscono la stanza, mentre la tua immagine continua
-a muoversi. `gojo_domain.MP3` parte una volta all'attivazione.
+The domain opens gradually over about 3.8 seconds: stars, nebulae and an animated
+black hole replace the room, while your image keeps
+moving. `gojo_domain.MP3` plays once on activation.
 
-Durante l'ingresso attraversi un tunnel di notifiche ispirate a Microsoft
-Teams: schede viola con avatar, mittenti e messaggi diversi, che arrivano
-dal centro e si ingrandiscono passando ai lati. Nel dominio aperto una nuova
-notifica passa sullo sfondo circa ogni 2 secondi, con movimento e dissolvenza.
-Le notifiche restano dietro alla persona e si richiudono insieme al dominio.
-Sono messaggi inventati, disegnati localmente: non leggono notifiche reali
-e non richiedono un account Teams. I testi si possono personalizzare in
-`MESSAGES` dentro `gojo_notifications.py`. Le schede vengono preparate una
-volta all'avvio della modalita, senza ridisegnare i testi a ogni fotogramma.
+During the entrance you travel through a tunnel of notifications inspired by Microsoft
+Teams: purple cards with avatars, different senders and messages, which arrive
+from the center and grow larger as they pass to the sides. While the domain is open, a new
+notification drifts across the background about every 2 seconds, with motion and fading.
+The notifications stay behind the person and close together with the domain.
+They are made-up messages, drawn locally: they do not read real notifications
+and do not require a Teams account. The texts can be customized in
+`MESSAGES` inside `gojo_notifications.py`. The cards are prepared
+once when the mode starts, without redrawing the texts on every frame.
 
-All'apertura compare anche `assets/unlimitedvoidcomic.png`, la vignetta
-trasparente "Unlimited Void!": resta circa 3,2 secondi, con ingresso e uscita
-graduali. Rimane nella meta destra dello schermo, accanto alla testa:
-il rilevamento del volto ne aggiorna la posizione con un movimento smussato.
-Appare sia con il gesto sia con `V`, anche sulla webcam
-virtuale. Ogni nuova apertura la ripropone; `R` e `SPAZIO` la rimuovono.
+When the domain opens, `assets/unlimitedvoidcomic.png` also appears: the transparent
+"Unlimited Void!" comic panel. It stays for about 3.2 seconds, fading in and out
+gradually. It stays in the right half of the screen, next to the head:
+face detection updates its position with smoothed movement.
+It appears both with the gesture and with `V`, and also on the virtual
+camera. Each new opening shows it again; `R` and `SPACE` remove it.
 
 ### Sukuna Webcam
 
-Avvicina le due mani davanti al petto con almeno due dita rivolte verso
-l'alto per mano (per esempio indice e medio), oppure usa le mani a preghiera.
-Possono restare leggermente separate: non serve unire le punte o sistemare
-i pollici. Mantieni il segno per circa **0,45 secondi**. Nel terminale
-compaiono automaticamente suggerimenti per aiutarti a posizionare le mani.
+Bring both hands together in front of your chest with at least two fingers pointing
+up on each hand (for example index and middle), or use a prayer pose.
+They can stay slightly apart: you do not need to join the fingertips or arrange
+the thumbs. Hold the sign for about **0.45 seconds**. Hints to help you position
+your hands appear automatically in the terminal.
 
-In circa 4,6 secondi compare il santuario **dietro** di te, con acqua scura,
-riflessi, nebbia e cenere in movimento. In basso, **davanti** al busto,
-emergono gradualmente 15 teschi cornuti in stile fumetto, con mandibole
-animate. L'audio del dominio parte una volta all'attivazione.
+Over about 4.6 seconds the shrine appears **behind** you, with dark water,
+reflections, fog and moving ash. At the bottom, **in front of** the torso,
+15 horned comic-style skulls gradually emerge, with animated
+jaws. The domain audio plays once on activation.
 
-Anche Sukuna include il tunnel di notifiche stile Teams durante l'ingresso:
-le schede si avvicinano, si ingrandiscono e passano ai lati. A dominio aperto
-i messaggi attraversano periodicamente lo sfondo con dissolvenze, dietro alla
-persona e ai teschi in primo piano. Condivide grafica, testi e ottimizzazioni
-di `gojo_notifications.py` con Gojo; sono notifiche inventate, senza accesso
-a messaggi o account Teams reali. `R` e `SPAZIO` le rimuovono insieme al dominio.
+Sukuna also includes the Teams-style notification tunnel during the entrance:
+the cards come closer, grow larger and pass to the sides. While the domain is open,
+messages periodically cross the background with fades, behind the
+person and the foreground skulls. It shares graphics, texts and optimizations
+from `gojo_notifications.py` with Gojo; they are made-up notifications, with no access
+to real messages or Teams accounts. `R` and `SPACE` remove them together with the domain.
 
-### Comandi dei domini
+### Domain controls
 
-| Tasto | Azione |
+| Key | Action |
 |---|---|
-| `V` | Prova l'apertura senza il gesto. |
-| `R` | Richiude il dominio; durante l'ingresso lo annulla. |
-| `SPAZIO` | Azzera immediatamente effetto e riconoscimento del gesto. |
-| `F` | Attiva/disattiva il fullscreen. |
-| `M` | Attiva/disattiva lo specchio, come il pulsante nell'anteprima. |
-| `Q` / `ESC` | Chiude il programma e libera webcam e audio. |
+| `V` | Tests the opening without the gesture. |
+| `R` | Closes the domain; during the entrance it cancels it. |
+| `SPACE` | Immediately resets the effect and the gesture recognition. |
+| `F` | Toggles fullscreen. |
+| `M` | Toggles flip, like the button in the preview. |
+| `Q` / `ESC` | Closes the program and releases the webcam and audio. |
 
-Rilascia il gesto prima di una nuova attivazione. Non serve acquisire uno
-sfondo vuoto. `R`, `SPAZIO` e l'uscita interrompono l'audio; ripetere il gesto
-o `V` a dominio gia attivo non sovrappone altre riproduzioni.
-I domini mostrano un video pulito, con istruzioni nel terminale; riquadri e
-indicatori originali rimangono nella sola modalita Meme Webcam.
-Per scegliere un'altra modalita, chiudi e riavvia `run3.py`.
+Release the gesture before triggering it again. You do not need to capture an empty
+background. `R`, `SPACE` and quitting stop the audio; repeating the gesture
+or pressing `V` while the domain is already active does not overlap further playback.
+The domains show a clean video, with instructions in the terminal; the original boxes and
+indicators remain in Meme Webcam mode only.
+To choose a different mode, close and restart `run3.py`.
 
-## Utilizzo nelle videochiamate
+## Using it in video calls
 
-Dopo aver avviato `run3.py`, apri l’applicazione di videochiamata e seleziona **OBS Virtual Camera** come sorgente video.
+After starting `run3.py`, open your video-call application and select **OBS Virtual Camera** as the video source.
 
-Avvia prima `run3.py` e poi l’applicazione che deve ricevere il video. Non avviare contemporaneamente la Virtual Camera dall’interfaccia di OBS, perché un solo programma alla volta può controllare il dispositivo virtuale.
+Start `run3.py` first, and then the application that should receive the video. Do not start the Virtual Camera from the OBS interface at the same time, because only one program at a time can control the virtual device.
 
-## Personalizzare le immagini
+## Customizing the images
 
-Puoi sostituire un meme mantenendo invariati nome, estensione e posizione del file. Per usare nomi differenti, modifica le costanti all’inizio di `run3.py`:
+You can replace a meme by keeping the file name, extension and location unchanged. To use different names, edit the constants at the top of `run3.py`:
 
 ```python
 MEME_PATH = BASE_DIR / "memes" / "image.png"
@@ -230,11 +230,11 @@ STOP_MEME_PATH = BASE_DIR / "memes" / "stop.png"
 CALMA_MEME_PATH = BASE_DIR / "memes" / "calma.jpg"
 ```
 
-Sono consigliate immagini nitide, con proporzioni adatte al volto. Il programma le ridimensiona mantenendo le proporzioni e le ritaglia quando necessario per non uscire dal fotogramma.
+Sharp images with proportions suited to a face are recommended. The program resizes them while keeping their proportions and crops them when necessary so they do not leave the frame.
 
-## Configurazione video
+## Video settings
 
-Le principali impostazioni sono definite all’inizio di `run3.py`:
+The main settings are defined at the top of `run3.py`:
 
 ```python
 CAMERA_WIDTH = 960
@@ -244,92 +244,92 @@ CAPTURE_HEIGHT = 720
 VIRTUAL_CAMERA_FPS = 30
 ```
 
-- `CAPTURE_WIDTH` e `CAPTURE_HEIGHT` indicano la risoluzione richiesta alla webcam fisica;
-- `CAMERA_WIDTH` e `CAMERA_HEIGHT` definiscono anteprima e webcam virtuale;
-- `VIRTUAL_CAMERA_FPS` definisce la frequenza della webcam virtuale.
+- `CAPTURE_WIDTH` and `CAPTURE_HEIGHT` set the resolution requested from the physical webcam;
+- `CAMERA_WIDTH` and `CAMERA_HEIGHT` define the preview and the virtual camera;
+- `VIRTUAL_CAMERA_FPS` sets the frame rate of the virtual camera.
 
-Ridurre risoluzione o FPS può migliorare le prestazioni sui computer meno potenti. Se modifichi la risoluzione della webcam virtuale, assicurati che sia supportata dalle applicazioni nelle quali vuoi utilizzarla.
+Lowering the resolution or FPS can improve performance on less powerful computers. If you change the virtual camera resolution, make sure it is supported by the applications you want to use it in.
 
-### Fluidita e ritardo video
+### Smoothness and video delay
 
-L'acquisizione gira su un thread dedicato e conserva solo il fotogramma piu
-recente: se un effetto richiede piu tempo, i frame arretrati vengono scartati.
-Anche l'analisi di mani, volto e segmentazione gira su un worker separato:
-il video usa l'ultimo risultato disponibile e continua a scorrere mentre
-MediaPipe elabora il fotogramma successivo. L'attesa per il limite FPS tiene
-conto dell'intero ciclo, compresa l'attesa della webcam.
-L'anteprima e OBS mantengono la risoluzione configurata (`960 x 540` di default).
-L'analisi di volto e mani usa una copia piu leggera, larga al massimo 640 pixel.
+Capture runs on a dedicated thread and keeps only the most recent frame:
+if an effect takes longer, the backlog of frames is dropped.
+Hand, face and segmentation analysis also runs on a separate worker:
+the video uses the latest available result and keeps flowing while
+MediaPipe processes the next frame. The wait for the FPS limit takes
+the whole loop into account, including the wait for the webcam.
+The preview and OBS keep the configured resolution (`960 x 540` by default).
+Face and hand analysis uses a lighter copy, at most 640 pixels wide.
 
-La webcam viene configurata richiedendo MJPEG **dopo** risoluzione e FPS:
-alcuni driver tornano a YUY2 se il formato viene impostato prima. All'avvio
-il terminale mostra il formato realmente negoziato; durante l'uso compare
-ogni tre secondi una riga `[VIDEO]` con FPS effettivi e tempo dell'analisi.
+The webcam is configured by requesting MJPEG **after** the resolution and FPS:
+some drivers fall back to YUY2 if the format is set first. At startup
+the terminal shows the format actually negotiated; during use, a `[VIDEO]` line
+appears every three seconds with the actual FPS and the analysis time.
 
-Lo sfondo cosmico di Gojo viene calcolato a una risoluzione interna ridotta;
-la persona e la vignetta rimangono alla risoluzione video. I teschi di Sukuna
-usano sprite e maschere precalcolati con compositing nativo OpenCV. Durante
-un dominio gia aperto il riconoscimento delle mani viene eseguito meno spesso,
-mentre i gesti di attivazione mantengono la frequenza precedente.
+Gojo's cosmic background is computed at a reduced internal resolution;
+the person and the comic panel stay at the video resolution. Sukuna's skulls
+use precomputed sprites and masks with native OpenCV compositing. While a domain
+is already open, hand recognition runs less often,
+while the activation gestures keep the previous frequency.
 
-Queste ottimizzazioni riducono il carico e impediscono l'accumulo di ritardo;
-gli FPS effettivi dipendono comunque da webcam, computer e programmi aperti.
-Il valore 30 e il limite di uscita, non una garanzia che il sensore produca
-30 fotogrammi nuovi al secondo. La verifica locale del 2 novembre 2026 sulla
-webcam GENERAL WEBCAM ha misurato circa 5 FPS in YUY2 a 1280x720 e circa
-16 FPS in MJPEG; il ciclo con gli effetti attivi ha mantenuto circa 16 FPS.
-Per applicare un aggiornamento, chiudi e riavvia `run3.py`.
+These optimizations reduce the load and prevent delay from building up;
+the actual FPS still depends on the webcam, the computer and the programs that are open.
+The value 30 is the output limit, not a guarantee that the sensor produces
+30 new frames per second. The local test of November 2, 2026 on the
+GENERAL WEBCAM measured about 5 FPS in YUY2 at 1280x720 and about
+16 FPS in MJPEG; the loop with effects active kept about 16 FPS.
+To apply an update, close and restart `run3.py`.
 
-## Risoluzione dei problemi
+## Troubleshooting
 
-### La webcam non si apre
+### The webcam does not open
 
-- chiudi Teams, Zoom, browser e altri programmi che potrebbero utilizzare la webcam fisica;
-- controlla in **Impostazioni di Windows > Privacy e sicurezza > Fotocamera** che le applicazioni desktop abbiano il permesso di accedervi;
-- prova a scollegare e ricollegare la webcam;
-- verifica che la webcam funzioni nell’app Fotocamera di Windows.
+- close Teams, Zoom, browsers and other programs that might be using the physical webcam;
+- check in **Windows Settings > Privacy & security > Camera** that desktop applications have permission to access it;
+- try unplugging and reconnecting the webcam;
+- check that the webcam works in the Windows Camera app.
 
-### OBS Virtual Camera non si avvia
+### OBS Virtual Camera does not start
 
-- verifica che OBS Studio e il componente Virtual Camera siano installati;
-- arresta la Virtual Camera dall’interfaccia di OBS, se è già attiva;
-- chiudi eventuali altre istanze di `run3.py`;
-- riavvia OBS o Windows se il dispositivo virtuale rimane occupato.
+- check that OBS Studio and the Virtual Camera component are installed;
+- stop the Virtual Camera from the OBS interface, if it is already active;
+- close any other instances of `run3.py`;
+- restart OBS or Windows if the virtual device stays busy.
 
-### Un modello o un’immagine non viene trovato
+### A model or an image is not found
 
-Controlla che `face_landmarker.task`, `hand_landmarker.task` e tutti i file nella cartella `memes/` abbiano esattamente i nomi indicati. Il programma interrompe l’avvio se una risorsa obbligatoria non può essere letta.
+Check that `face_landmarker.task`, `hand_landmarker.task` and all the files in the `memes/` folder have exactly the names listed. The program stops at startup if a required resource cannot be read.
 
-### Le pose vengono riconosciute male
+### Poses are recognized poorly
 
-- usa un ambiente ben illuminato;
-- mantieni volto e mani interamente nell’inquadratura;
-- evita che le mani si confondano con lo sfondo;
-- posiziona la webcam frontalmente;
-- esegui il gesto in modo netto e mantienilo per qualche istante;
-- evita movimenti troppo rapidi o mani sovrapposte, salvo per i gesti che lo richiedono.
+- use a well-lit environment;
+- keep your face and hands fully within the frame;
+- avoid letting your hands blend into the background;
+- place the webcam facing you;
+- perform the gesture clearly and hold it for a moment;
+- avoid very fast movements or overlapping hands, except for gestures that require it.
 
-### Il video è lento o scatta
+### The video is slow or choppy
 
-- chiudi le applicazioni che utilizzano molta CPU o GPU;
-- riduci `CAPTURE_WIDTH`, `CAPTURE_HEIGHT`, `CAMERA_WIDTH` e `CAMERA_HEIGHT`;
-- prova una webcam o una porta USB differente;
-- aggiorna i driver della webcam.
+- close applications that use a lot of CPU or GPU;
+- reduce `CAPTURE_WIDTH`, `CAPTURE_HEIGHT`, `CAMERA_WIDTH` and `CAMERA_HEIGHT`;
+- try a different webcam or USB port;
+- update the webcam drivers.
 
 ## Privacy
 
-I fotogrammi della webcam vengono elaborati localmente. `run3.py` non salva registrazioni e non invia immagini o landmark a servizi online. Il video elaborato viene reso disponibile localmente attraverso OBS Virtual Camera alle applicazioni scelte dall’utente.
+Webcam frames are processed locally. `run3.py` does not save recordings and does not send images or landmarks to online services. The processed video is made available locally through OBS Virtual Camera to the applications chosen by the user.
 
-Le applicazioni di videochiamata possono applicare proprie condizioni e politiche sulla privacy al flusso ricevuto dalla webcam virtuale.
+Video-call applications may apply their own terms and privacy policies to the stream received from the virtual camera.
 
-## Limitazioni
+## Limitations
 
-- Il riconoscimento si basa su regole geometriche e può produrre falsi positivi o falsi negativi.
-- Le soglie possono richiedere modifiche in base a webcam, distanza, illuminazione e caratteristiche dell’utente.
-- Il programma rileva un solo volto e al massimo due mani.
-- L’assenza temporanea del volto viene tollerata per circa 1,2 secondi.
-- Il progetto è un prototipo sperimentale e non è destinato a impieghi medici, biometrici, di sorveglianza o di sicurezza.
+- Recognition is based on geometric rules and can produce false positives or false negatives.
+- The thresholds may need adjusting depending on the webcam, distance, lighting and the user's characteristics.
+- The program detects only one face and at most two hands.
+- A temporary absence of the face is tolerated for about 1.2 seconds.
+- The project is an experimental prototype and is not intended for medical, biometric, surveillance or security uses.
 
-## Supporto al progetto
+## Supporting the project
 
-Se il progetto ti è utile e vuoi sostenerne lo sviluppo, puoi offrire un caffè tramite [PayPal](https://paypal.me/nicovic17) oppure [Revolut](https://revolut.me/nicoauriemma).
+If the project is useful to you and you want to support its development, you can buy me a coffee via [PayPal](https://paypal.me/nicovic17) or [Revolut](https://revolut.me/nicoauriemma).
